@@ -1,27 +1,26 @@
-# Unsupervised Patient Stratification in Heart Disease
+# Unsupervised patient stratification in heart disease
 
-Clustering cardiac patients into clinically meaningful subgroups using K-Means, GMM, and Hierarchical Clustering.
+Do cardiac patients fall into natural groups, and do those groups resemble the diagnosis? We tried K-Means, Gaussian mixtures and hierarchical clustering on 303 patients. The short answer is "only partly".
 
-Five-person team project for the **Machine Learning** course, MSc in Health Data Science (URV).
+| Method | Clusters | Chosen with | Adjusted Rand Index vs. diagnosis |
+|---|---|---|---|
+| Hierarchical (Ward linkage) | 2 | dendrograms, silhouette score | **0.30** |
+| K-Means | 4 | elbow method, silhouette score | 0.25 |
+| Gaussian mixture | 7 | BIC/AIC | 0.20 |
 
-## Overview
+This was a team project (five people) for the **Machine Learning** course of the MSc in Health Data Science at URV.
 
-Looking for clinically meaningful patient subgroups in a cardiac cohort. The diagnosis was used to select the features and to evaluate the result, but not to form the clusters.
+## Data
 
-- **Dataset:** Heart Disease dataset (UCI Machine Learning Repository), `processed.cleveland.data`
-- **Cohort:** 303 patients, 13 clinical features (age, cholesterol, resting blood pressure, etc.), diagnosis binarized as the ground truth
-- **Feature selection:** 4 independent methods compared — ANOVA F-test (k-Best), ReliefF, Wrapper, and Recursive Feature Elimination (RFE) — cross-checked for agreement on the most clinically relevant features
-- **Best result:** Hierarchical Clustering (k=2, Ward linkage) came closest to the healthy/disease split, with an Adjusted Rand Index of 0.30 (K-Means 0.25, GMM 0.20). These moderate values show that the subgroups only partly match the diagnosis
+`processed.cleveland.data` from the UCI Heart Disease dataset, with 13 clinical features such as age, cholesterol and resting blood pressure. We reduced the diagnosis to healthy/disease and used it to select features and to evaluate the clusters, but not to form them.
 
-## Methodology
+## Steps
 
-1. **Data cleaning** — median imputation for missing values, correct typing of categorical vs. numerical variables
-2. **Dimensionality exploration** — PCA for 2D/3D visualization, with cumulative explained variance analysis (no strong elbow — 13 components needed for 85% variance, indicating no low-dimensional structure)
-3. **Feature selection** — ANOVA/k-Best, ReliefF, Wrapper, and RFE compared and cross-checked for agreement. These methods use the diagnosis label
-4. **K-Means** — model selection via Elbow Method + Silhouette Score (k=4)
-5. **Gaussian Mixture Model** — model selection via BIC/AIC (k=7), allowing elliptical, non-spherical clusters
-6. **Hierarchical Clustering** — Ward, complete, and average linkage compared via dendrograms; final choice (k=2) validated with silhouette score
-7. **Evaluation** — all three methods compared against the diagnosis via Adjusted Rand Index (ARI) and confusion matrices, with per-cluster clinical characterization
+1. **Cleaning.** Missing values were filled with the median, and categorical and numerical variables were typed correctly.
+2. **PCA**, to look at the data in 2D and 3D. There is no clear elbow and it takes 13 components to reach 85% of the variance, so the data have no low-dimensional structure.
+3. **Feature selection** with four methods: ANOVA F-test (k-Best), ReliefF, a wrapper and recursive feature elimination (RFE). We kept an eye on which variables they agreed on. All four use the diagnosis label.
+4. **Clustering** with the three algorithms. The Gaussian mixture allows elliptical clusters, and for hierarchical clustering we compared Ward, complete and average linkage.
+5. **Evaluation** against the diagnosis with the Adjusted Rand Index and confusion matrices, plus a clinical description of each cluster.
 
 ## Repository layout
 
@@ -50,6 +49,4 @@ Looking for clinically meaningful patient subgroups in a cardiac cohort. The dia
 └── README.md
 ```
 
-## Tech stack
-
-`Python` · `scikit-learn` (K-Means, GMM, Hierarchical Clustering, PCA, feature selection) · `NumPy` / `pandas` · `matplotlib` / `seaborn`
+To see everything in one place, open the `Team11` notebook. We used scikit-learn, pandas, NumPy, matplotlib and seaborn.
